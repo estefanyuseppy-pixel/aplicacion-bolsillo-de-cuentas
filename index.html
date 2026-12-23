@@ -362,6 +362,7 @@ render();
 (async()=>{
   const t=setTimeout(()=>{if(!perfilListo)pantallaError('No se pudo conectar. Revisa tu internet y abre Bolsillo desde claude.ai con tu cuenta.')},10000);
   try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch{}
+  if(db&&!user){clearTimeout(t);pantallaError('Todavía no tienes acceso a Bolsillo. Pídele a quien te compartió la app que te invite con el correo de tu cuenta de Claude. Cuando te llegue la invitación, vuelve a abrir el enlace.');return}
   if(!db||!user){clearTimeout(t);pantallaError('No has iniciado sesión en Claude. Si abriste este enlace desde WhatsApp u otra app, toca el botón de compartir o los tres puntos y elige "Abrir en Safari" o "Abrir en el navegador". Luego inicia sesión en claude.ai (es gratis) y vuelve a abrir el enlace. También puedes abrirlo desde la app de Claude.');return}
   try{uid=await user.id()}catch{}
   if(!uid){clearTimeout(t);pantallaError('No se pudo identificar tu cuenta. Abre Bolsillo desde claude.ai.');return}
