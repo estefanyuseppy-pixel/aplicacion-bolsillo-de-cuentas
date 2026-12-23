@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolsillo</title>
+<meta name="claude:search" content="Bolsillo es una app verde para llevar cuentas personales al estilo de una libreta de gastos: se anotan ingresos, gastos y ahorros por día, con categorías y cuentas. Cada persona entra con su celular y un PIN de 4 números y ve solo sus propias cuentas. Muestra el resumen del mes, estadísticas por categoría y el saldo de cada cuenta. Parecida a una app de control de gastos o presupuesto personal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f2,#0c1410);--card:light-dark(#fff,#132019);--ink:light-dark(#13201a,#e6efe9);--mut:light-dark(#5d6d64,#93a69b);--line:light-dark(#dde5df,#22342a);--g:#0f7a4a;--g2:light-dark(#0f7a4a,#3cc485);--gd:light-dark(#0b5a37,#0a3a24);--in:light-dark(#0f7a4a,#45d08f);--out:light-dark(#c8371e,#ff7a62);--sav:light-dark(#1f5fa8,#7db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #8fe3b8;outline-offset:2px}
+header{background:var(--gd);color:#fff;padding:18px 16px 0}
+.wrap{max-width:860px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:32px;line-height:1.05}
+.mes{display:flex;align-items:center;gap:6px}
+.mes button{background:#ffffff22;border:0;border-radius:10px;width:44px;height:44px;color:#fff;font-size:20px}
+.mes b{min-width:9em;text-align:center;font-size:18px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.sum div{background:#ffffff14;border-radius:12px;padding:10px 12px}
+.sum small{display:block;color:#cfe9da;font-size:13px}
+.sum strong{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav{display:flex;gap:4px;margin-top:14px}
+nav button{flex:1;background:none;border:0;color:#cfe9da;padding:12px 4px;border-bottom:3px solid transparent;font-weight:500}
+nav button[aria-selected=true]{color:#fff;border-color:#8fe3b8}
+main{padding:16px 16px 110px}
+.aviso{background:#fff4d6;color:#5a4300;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.dia{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.dh{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+.dh b{color:var(--ink);font-size:16px}
+.mv{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px}
+.mv:last-child{border-bottom:0}
+.mv:hover{background:light-dark(#f6faf7,#17271e)}
+.cat{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt{overflow:hidden}.nt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nt small{color:var(--mut);font-size:13px}
+.amt{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.ingreso{color:var(--in)}.gasto{color:var(--out)}.ahorro{color:var(--sav)}
+.vacio{text-align:center;color:var(--mut);padding:48px 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.panel h2{margin:0 0 12px;font-size:20px}
+.seg{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--g2)}
+.bar .t{background:var(--line);border-radius:7px}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cta{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.cta:last-child{border:0}
+.cta strong{font-variant-numeric:tabular-nums}
+.big{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.fab{position:fixed;right:20px;bottom:24px;width:64px;height:64px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:34px;box-shadow:0 6px 18px #0004}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+form{padding:18px;display:grid;gap:12px}
+form h2{margin:0;font-size:22px}
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tipos label{text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 4px;min-height:44px}
+.tipos input{position:absolute;opacity:0}
+.tipos label:has(input:checked){background:var(--g);border-color:var(--g);color:#fff}
+.tipos label:has(input:focus-visible){outline:3px solid #8fe3b8}
+form label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+form input:not([type=radio]),form select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg);min-height:44px}
+.acc{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acc button{border:0;border-radius:10px;padding:10px 18px;min-height:44px;background:var(--line)}
+.acc .ok{background:var(--g);color:#fff;font-weight:700}
+.acc .del{background:none;color:var(--out);margin-inline-end:auto}
+#lock{position:fixed;inset:0;z-index:50;background:var(--gd);color:#fff;display:grid;place-items:center;padding:24px;overflow:auto}
+#lock[hidden]{display:none}
+.lk{width:min(380px,100%);display:grid;gap:14px;text-align:center}
+.lk h1{font-size:44px}
+.lk p{margin:0;color:#cfe9da}
+.lk form{padding:0;gap:12px;text-align:start}
+.lk label.f{color:#cfe9da}
+.lk input{background:#ffffff14!important;border-color:#ffffff40!important;color:#fff}
+.lk input.pin{font-size:28px!important;letter-spacing:.5em;text-align:center}
+.lk .ok{background:#8fe3b8;color:#06301c;border:0;border-radius:12px;min-height:50px;font-weight:700;font-size:17px}
+.lk .ok:disabled{opacity:.6}
+.lk .lnk{background:none;border:0;color:#cfe9da;text-decoration:underline;min-height:44px}
+.lk .err{color:#ffd0c6;min-height:1.5em;font-size:15px}
+.lk small{color:#9fc9b2;font-size:13px}
+.mes .blq{width:auto;padding:0 12px;font-size:15px;margin-inline-start:4px}
+.lk form{margin-top:16px}
+@media(prefers-reduced-motion:no-preference){.mv,.seg button{transition:background .15s}}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lk"><h1>Bolsillo</h1><div id="lkBody"><p>Abriendo…</p></div></div></div>
+<header><div class="wrap">
+  <div class="top">
+    <h1>Bolsillo</h1>
+    <div class="mes"><button id="prev" aria-label="Mes anterior">‹</button><b id="mesTxt"></b><button id="next" aria-label="Mes siguiente">›</button><button class="blq" id="bloquear">Bloquear</button></div>
+  </div>
+  <div class="sum">
+    <div><small>Ingresos</small><strong id="sIn">$0.00</strong></div>
+    <div><small>Gastos</small><strong id="sOut">$0.00</strong></div>
+    <div><small>Ahorro</small><strong id="sSav">$0.00</strong></div>
+    <div><small>Te queda</small><strong id="sBal">$0.00</strong></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-v="diario" aria-selected="true">Diario</button>
+    <button role="tab" data-v="stats" aria-selected="false">Estadísticas</button>
+    <button role="tab" data-v="cuentas" aria-selected="false">Cuentas</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div id="aviso" class="aviso" hidden></div>
+  <div id="vista"><p class="vacio">Cargando tus cuentas…</p></div>
+</main>
+<button class="fab" id="add" aria-label="Agregar movimiento">+</button>
+
+<dialog id="dlg">
+<form id="frm">
+  <h2 id="ftit">Nuevo movimiento</h2>
+  <div class="tipos">
+    <label><input type="radio" name="tipo" id="tIn" value="ingreso">Ingreso</label>
+    <label><input type="radio" name="tipo" id="tOut" value="gasto" checked>Gasto</label>
+    <label><input type="radio" name="tipo" id="tSav" value="ahorro">Ahorro</label>
+  </div>
+  <label class="f">Monto (USD)<input id="fMonto" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00"></label>
+  <label class="f">Fecha<input id="fFecha" type="date" required></label>
+  <label class="f">Categoría<select id="fCat"></select></label>
+  <label class="f">Cuenta<select id="fCta"></select></label>
+  <label class="f">Nota<input id="fNota" type="text" maxlength="120" placeholder="Ej.: almuerzo, pasaje, sueldo"></label>
+  <div class="acc">
+    <button type="button" class="del" id="fDel" hidden>Borrar</button>
+    <button type="button" id="fCancel">Cancelar</button>
+    <button type="submit" class="ok">Guardar</button>
+  </div>
+</form>
+</dialog>
+
+<script>
+{
+const CATS={
+  gasto:['Comida','Gasolina','Transporte','Casa','Servicios','Salud','Ropa','Diversión','Educación','Deudas','Regalos','Negocio','Otros'],
+  ingreso:['Sueldo','Ventas','Negocio','Extra','Regalo','Otros'],
+  ahorro:['Fondo de emergencia','Meta','Inversión','Otros']
+};
+const CTAS=['Efectivo','Banco','Tarjeta Diners','Tarjeta','Ahorros'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+const soloNum=s=>String(s||'').replace(/\D/g,'');
+const normCel=s=>{let d=soloNum(s);if(d.startsWith('593'))d='0'+d.slice(3);return d};
+const LIBRE=15*60e3, PAUSA=3*60e3;
+
+let movs=[], db=null, user=null, uid=null, perfil=null, perfilListo=false, subMovs=null;
+let vista='diario', statTipo='gasto', editId=null, cargado=false, abierto=false, fallos=0, esperaHasta=0, ocultoDesde=0;
+let cur=(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()}})();
+const mesKey=()=>cur.y+'-'+String(cur.m+1).padStart(2,'0');
+const pMovs=()=>`data/users/${uid}/lists/movs`;
+const pPerfil=()=>`data/users/${uid}/perfil`;
+
+async function hashPin(pin){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bolsillo|'+uid+'|'+pin));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const ssKey=()=>'bolsillo_ok_'+uid;
+function marcarAbierto(){try{sessionStorage.setItem(ssKey(),String(Date.now()+LIBRE))}catch{}}
+function sigueAbierto(){try{return +sessionStorage.getItem(ssKey())>Date.now()}catch{return false}}
+
+/* ---------- pantalla de bloqueo ---------- */
+function lock(html){$('lkBody').innerHTML=html;$('lock').hidden=false;abierto=false;const f=$('lkBody').querySelector('input');if(f)f.focus()}
+const campoPin=(id,lab)=>`<label class="f">${lab}<input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>`;
+
+function pantallaRegistro(celular){
+  lock(`<p>${celular?'Crea tu nuevo PIN de 4 números.':'Bienvenido. Regístrate con tu celular y crea un PIN de 4 números para abrir tu Bolsillo.'}</p>
+  <form id="lkF">
+    ${celular?'':'<label class="f">Número de celular<input id="lkCel" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XXXXXXXX" required></label>'}
+    ${campoPin('lkPin','PIN de 4 números')}${campoPin('lkPin2','Repite el PIN')}
+    <div class="err" id="lkErr" role="alert"></div>
+    <button class="ok" type="submit">${celular?'Guardar PIN':'Crear mi cuenta'}</button>
+    <small>Tus cuentas son privadas: solo tú las ves.</small>
+  </form>`);
+  $('lkF').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const cel=celular||normCel($('lkCel').value), p1=$('lkPin').value, p2=$('lkPin2').value, er=$('lkErr');
+    if(!celular&&(cel.length<7||cel.length>15)){er.textContent='Revisa el número de celular.';return}
+    if(!/^\d{4}$/.test(p1)){er.textContent='El PIN debe tener 4 números.';return}
+    if(p1!==p2){er.textContent='Los dos PIN no coinciden.';return}
+    if(/^(\d)\1{3}$/.test(p1)||p1==='1234'){er.textContent='Ese PIN es muy fácil de adivinar. Elige otro.';return}
+    const btn=e.submitter;btn.disabled=true;er.textContent='';
+    try{
+      const d={celular:cel,pinHash:await hashPin(p1),creado:perfil?.creado||Date.now(),actualizado:Date.now()};
+      await db.doc(pPerfil()).set(d);perfil=d;fallos=0;entrar();
+    }catch(err){btn.disabled=false;er.textContent='No se pudo guardar: '+(err?.message||err)}
+  });
+}
+
+function pantallaPin(){
+  const fin=perfil.celular.slice(-3);
+  lock(`<p>Hola, celular terminado en ${esc(fin)}. Ingresa tu PIN.</p>
+  <form id="lkF">
+    ${campoPin('lkPin','PIN')}
+    <div class="err" id="lkErr" role="alert"></div>
+    <button class="ok" type="submit">Entrar</button>
+    <button class="lnk" type="button" id="lkOlv">Olvidé mi PIN</button>
+  </form>`);
+  const inp=$('lkPin');
+  inp.addEventListener('input',()=>{if(inp.value.length===4)$('lkF').requestSubmit()});
+  $('lkOlv').addEventListener('click',pantallaOlvido);
+  $('lkF').addEventListener('submit',async e=>{
+    e.preventDefault();const er=$('lkErr');
+    if(Date.now()<esperaHasta){er.textContent=`Demasiados intentos. Espera ${Math.ceil((esperaHasta-Date.now())/1000)} segundos.`;inp.value='';return}
+    if((await hashPin(inp.value))===perfil.pinHash){fallos=0;entrar();return}
+    fallos++;inp.value='';
+    if(fallos>=5){esperaHasta=Date.now()+30e3;fallos=0;er.textContent='Demasiados intentos. Espera 30 segundos.'}
+    else er.textContent=`PIN incorrecto. Te quedan ${5-fallos} intentos.`;
+  });
+}
+
+function pantallaOlvido(){
+  lock(`<p>Para crear un PIN nuevo, escribe el celular con el que te registraste. Tus movimientos no se borran.</p>
+  <form id="lkF">
+    <label class="f">Número de celular<input id="lkCel" type="tel" inputmode="tel" placeholder="09XXXXXXXX" required></label>
+    <div class="err" id="lkErr" role="alert"></div>
+    <button class="ok" type="submit">Continuar</button>
+    <button class="lnk" type="button" id="lkVol">Volver</button>
+  </form>`);
+  $('lkVol').addEventListener('click',pantallaPin);
+  $('lkF').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(normCel($('lkCel').value)===perfil.celular)pantallaRegistro(perfil.celular);
+    else $('lkErr').textContent='Ese no es el celular registrado.';
+  });
+}
+
+function pantallaError(t){
+  lock(`<p id="lkTxt"></p><button class="ok" id="lkRe" style="width:100%">Intentar de nuevo</button>`);
+  $('lkTxt').textContent=t;
+  $('lkRe').addEventListener('click',()=>location.reload());
+}
+
+function entrar(){
+  marcarAbierto();abierto=true;$('lock').hidden=true;
+  if(!subMovs){
+    subMovs=db.collection(pMovs()).onSnapshot(s=>{
+      cargado=true;aviso('');
+      movs=s.docs.map(d=>{const x=d.data();return {id:d.id,tipo:x.tipo,monto:+x.monto||0,fecha:String(x.fecha||''),categoria:x.categoria||'Otros',cuenta:x.cuenta||'Efectivo',nota:x.nota||'',creado:x.creado||0}});
+      render();
+    },err=>{cargado=true;aviso('Error al leer tus datos: '+(err?.message||err));render()});
+  }
+  render();
+}
+function bloquear(){if(perfil){try{sessionStorage.removeItem(ssKey())}catch{};if($('dlg').open)$('dlg').close();pantallaPin()}}
+
+/* ---------- vistas ---------- */
+function delMes(){return movs.filter(x=>String(x.fecha).startsWith(mesKey()))}
+function resumen(){
+  const l=delMes();let i=0,g=0,a=0;
+  for(const x of l){if(x.tipo==='ingreso')i+=x.monto;else if(x.tipo==='gasto')g+=x.monto;else a+=x.monto}
+  $('sIn').textContent=fmt(i);$('sOut').textContent=fmt(g);$('sSav').textContent=fmt(a);$('sBal').textContent=fmt(i-g-a);
+  $('mesTxt').textContent=MESES[cur.m]+' '+cur.y;
+}
+function vDiario(){
+  const l=delMes().sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.creado||0)-(a.creado||0));
+  if(!l.length)return '<p class="vacio">Aún no hay movimientos este mes.<br>Toca <b>+</b> para anotar el primero.</p>';
+  const g={};for(const x of l)(g[x.fecha]??=[]).push(x);
+  return Object.entries(g).map(([f,xs])=>{
+    const d=new Date(f+'T12:00:00');let i=0,o=0;
+    for(const x of xs){if(x.tipo==='ingreso')i+=x.monto;else o+=x.monto}
+    return `<section class="dia"><div class="dh"><span><b>${d.getDate()}</b> ${DIAS[d.getDay()]}</span><span><span class="ingreso">${fmt(i)}</span> · <span class="gasto">${fmt(o)}</span></span></div>`+
+    xs.map(x=>`<button class="mv" data-id="${esc(x.id)}"><span class="cat">${esc(x.categoria)}</span><span class="nt"><span>${esc(x.nota||x.categoria)}</span><small>${esc(x.cuenta)}</small></span><span class="amt ${esc(x.tipo)}">${x.tipo==='ingreso'?'+':'-'}${fmt(x.monto)}</span></button>`).join('')+'</section>';
+  }).join('');
+}
+function vStats(){
+  const l=delMes().filter(x=>x.tipo===statTipo);const t={};let tot=0;
+  for(const x of l){t[x.categoria]=(t[x.categoria]||0)+x.monto;tot+=x.monto}
+  const r=Object.entries(t).sort((a,b)=>b[1]-a[1]);const max=r[0]?.[1]||1;
+  const seg=['gasto','ingreso','ahorro'].map(k=>`<button data-st="${k}" aria-pressed="${k===statTipo}">${{gasto:'Gastos',ingreso:'Ingresos',ahorro:'Ahorro'}[k]}</button>`).join('');
+  return `<div class="panel"><div class="seg">${seg}</div><div class="big ${statTipo}">${fmt(tot)}</div><p style="color:var(--mut);margin:0 0 10px">Total de ${MESES[cur.m]}, por categoría</p>`+
+    (r.length?r.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><span class="t"><i style="width:${Math.max(2,v/max*100)}%"></i></span><em>${fmt(v)} · ${Math.round(v/tot*100)}%</em></div>`).join(''):'<p class="vacio">Sin datos este mes.</p>')+'</div>';
+}
+function vCuentas(){
+  const s={};for(const c of CTAS)s[c]=0;
+  for(const x of movs){
+    s[x.cuenta]??=0;
+    if(x.tipo==='ingreso')s[x.cuenta]+=x.monto;
+    else if(x.tipo==='gasto')s[x.cuenta]-=x.monto;
+    else{s[x.cuenta]-=x.monto;s['Ahorros']+=x.monto}
+  }
+  const tot=Object.values(s).reduce((a,b)=>a+b,0);
+  let ah=0;for(const x of movs)if(x.tipo==='ahorro')ah+=x.monto;
+  return `<div class="panel"><h2>Total disponible</h2><div class="big">${fmt(tot)}</div></div>
+  <div class="panel"><h2>Por cuenta</h2>${Object.entries(s).map(([c,v])=>`<div class="cta"><span>${esc(c)}</span><strong class="${v<0?'gasto':''}">${fmt(v)}</strong></div>`).join('')}</div>
+  <div class="panel"><h2>Ahorrado en total</h2><div class="big ahorro">${fmt(ah)}</div><p style="color:var(--mut);margin:4px 0 0">Cada “Ahorro” sale de la cuenta que elijas y entra a Ahorros.</p></div>`;
+}
+function render(){
+  resumen();
+  if(!cargado){$('vista').innerHTML='<p class="vacio">Cargando tus cuentas…</p>';return}
+  $('vista').innerHTML=vista==='diario'?vDiario():vista==='stats'?vStats():vCuentas();
+}
+
+/* ---------- formulario ---------- */
+const opciones=(lista,sel)=>(sel&&!lista.includes(sel)?[...lista,sel]:lista).map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('');
+const ctasPara=t=>CTAS.filter(c=>t!=='ahorro'||c!=='Ahorros');
+function abrir(m){
+  editId=m?.id||null;
+  $('ftit').textContent=m?'Editar movimiento':'Nuevo movimiento';
+  const tipo=m?.tipo||'gasto';
+  ({ingreso:$('tIn'),gasto:$('tOut'),ahorro:$('tSav')})[tipo].checked=true;
+  $('fCat').innerHTML=opciones(CATS[tipo],m?.categoria);
+  $('fCta').innerHTML=opciones(ctasPara(tipo),m?.cuenta);
+  $('fMonto').value=m?m.monto:'';$('fFecha').value=m?.fecha||hoy();$('fNota').value=m?.nota||'';
+  $('fDel').hidden=!m;
+  $('dlg').showModal();$('fMonto').focus();
+}
+document.querySelectorAll('input[name=tipo]').forEach(r=>r.addEventListener('change',()=>{
+  const t=document.querySelector('input[name=tipo]:checked').value;
+  $('fCat').innerHTML=opciones(CATS[t]);
+  const c=$('fCta').value;$('fCta').innerHTML=opciones(ctasPara(t),ctasPara(t).includes(c)?c:undefined);
+}));
+function aviso(t){$('aviso').textContent=t;$('aviso').hidden=!t}
+
+$('frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!abierto||!db)return;
+  const monto=Math.round(parseFloat($('fMonto').value)*100)/100;
+  if(!(monto>0))return;
+  const id=editId||(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+  const old=movs.find(x=>x.id===id);
+  const d={tipo:document.querySelector('input[name=tipo]:checked').value,monto,fecha:$('fFecha').value,categoria:$('fCat').value,cuenta:$('fCta').value,nota:$('fNota').value.trim(),creado:old?.creado||Date.now()};
+  $('dlg').close();$('frm').reset();
+  const [y,m]=d.fecha.split('-').map(Number);cur={y,m:m-1};render();
+  try{await db.doc(pMovs()+'/'+id).set(d)}catch(err){aviso('No se pudo guardar: '+(err?.message||err))}
+});
+$('fDel').addEventListener('click',async()=>{
+  const id=editId;$('dlg').close();
+  try{await db.doc(pMovs()+'/'+id).delete()}catch(err){aviso('No se pudo borrar: '+(err?.message||err))}
+});
+$('fCancel').addEventListener('click',()=>$('dlg').close());
+$('add').addEventListener('click',()=>{if(abierto)abrir()});
+$('bloquear').addEventListener('click',bloquear);
+$('prev').addEventListener('click',()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}render()});
+$('next').addEventListener('click',()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}render()});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  vista=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));render();
+}));
+$('vista').addEventListener('click',e=>{
+  const mv=e.target.closest('.mv');if(mv){abrir(movs.find(x=>x.id===mv.dataset.id));return}
+  const st=e.target.closest('[data-st]');if(st){statTipo=st.dataset.st;render()}
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ocultoDesde=Date.now();if(abierto)marcarAbierto()}
+  else if(abierto&&ocultoDesde&&Date.now()-ocultoDesde>PAUSA)bloquear();
+});
+for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(abierto)marcarAbierto()},{passive:true});
+
+/* ---------- arranque ---------- */
+render();
+(async()=>{
+  const t=setTimeout(()=>{if(!perfilListo)pantallaError('No se pudo conectar. Revisa tu internet y abre Bolsillo desde claude.ai con tu cuenta.')},10000);
+  try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch{}
+  if(!db||!user){clearTimeout(t);pantallaError('No has iniciado sesión en Claude. Si abriste este enlace desde WhatsApp u otra app, toca el botón de compartir o los tres puntos y elige "Abrir en Safari" o "Abrir en el navegador". Luego inicia sesión en claude.ai (es gratis) y vuelve a abrir el enlace. También puedes abrirlo desde la app de Claude.');return}
+  try{uid=await user.id()}catch{}
+  if(!uid){clearTimeout(t);pantallaError('No se pudo identificar tu cuenta. Abre Bolsillo desde claude.ai.');return}
+  db.doc(pPerfil()).onSnapshot(s=>{
+    if(!s.exists&&s.metadata?.fromCache)return;
+    const prim=!perfilListo;perfilListo=true;clearTimeout(t);
+    perfil=s.exists?s.data():null;
+    if(!prim)return;
+    if(!perfil)pantallaRegistro();
+    else if(sigueAbierto())entrar();
+    else pantallaPin();
+  },err=>{clearTimeout(t);pantallaError('Error al abrir tu cuenta: '+(err?.message||err))});
+})();
+}
+</script>
+</body>
+</html>
